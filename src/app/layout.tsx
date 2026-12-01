@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { CookieBanner } from "@/components/CookieBanner";
 import { AdSenseScript } from "@/components/AdSenseScript";
+import { EnquiryClickCounter } from "@/components/EnquiryClickCounter";
 import { SITE_URL } from "@/lib/seo/routes";
 
 const SITE_NAME = "Lending Calculator";
@@ -78,6 +79,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <CookieBanner />
         </ConsentProvider>
         <Analytics />
+        <EnquiryClickCounter />
       </body>
     </html>
   );

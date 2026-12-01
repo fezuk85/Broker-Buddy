@@ -85,7 +85,8 @@ export default function PrivacyPolicyPage() {
         <p className="text-sm text-[var(--bb-muted)]">
           We use Vercel Analytics to see how many people visit the site and which pages are popular.
           It counts page views in aggregate without using cookies or tracking you individually
-          across sites.
+          across sites. It also counts when an email link on the site is clicked, and which page it
+          was on, but not anything you type or send.
         </p>
       </Section>
 

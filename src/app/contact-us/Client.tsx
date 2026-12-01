@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { countEnquiryClick } from "@/components/EnquiryClickCounter";
 import { Field, TextInput } from "@/components/Field";
 import { Section } from "@/components/Section";
 
@@ -30,6 +31,7 @@ export default function ContactUsClient() {
         onSubmit={(e) => {
           e.preventDefault();
           if (!canSend) return;
+          countEnquiryClick();
           window.location.href = buildMailtoHref();
         }}
       >
