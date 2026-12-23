@@ -27,10 +27,10 @@ describe("findSecondChargeRate", () => {
 });
 
 describe("simpleProfileRate", () => {
-  it("gives one rate per profile, taken from the card's 2 year fix at 75% LTV", () => {
-    expect(simpleProfileRate("prime")).toBe(8.34);
-    expect(simpleProfileRate("average")).toBe(9.39);
-    expect(simpleProfileRate("adverse")).toBe(9.69);
+  it("gives one starting rate per profile, from published low-LTV second charge pricing", () => {
+    expect(simpleProfileRate("prime")).toBe(6.09);
+    expect(simpleProfileRate("average")).toBe(7.29);
+    expect(simpleProfileRate("adverse")).toBe(7.49);
   });
 
   it("never gets cheaper as the credit profile gets worse", () => {

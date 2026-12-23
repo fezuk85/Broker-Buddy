@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  RATE_CARD_SOURCE,
   SIMPLE_PROFILE_OPTIONS,
   SimpleCreditProfile,
   simpleProfileRate,
@@ -19,11 +18,6 @@ export function SecondChargeCreditProfile({
   selected: SimpleCreditProfile | null;
   onSelect: (profile: SimpleCreditProfile, ratePercent: number) => void;
 }) {
-  const effectiveDateLabel = new Date(RATE_CARD_SOURCE.effectiveDate).toLocaleDateString("en-GB", {
-    month: "long",
-    year: "numeric",
-  });
-
   return (
     <div className="rounded-lg border border-[var(--bb-border)] p-3">
       <p className="text-sm font-medium text-[var(--bb-foreground)]">Borrower&apos;s credit profile</p>
@@ -44,15 +38,15 @@ export function SecondChargeCreditProfile({
               }`}
             >
               <span className="block text-sm font-medium">{o.label}</span>
-              <span className="block text-sm font-semibold">{rate.toFixed(2)}%</span>
+              <span className="block text-sm font-semibold">from {rate.toFixed(2)}%</span>
               <span className="mt-0.5 block text-xs text-[var(--bb-muted)]">{o.hint}</span>
             </button>
           );
         })}
       </div>
       <p className="mt-2 text-xs text-[var(--bb-muted)]">
-        Indicative rates from an example 2 year fixed rate card ({effectiveDateLabel}) at about 75% combined LTV, not a live quote or a market average.
-        Type your own rate below if you have one.
+        Typical starting &quot;from&quot; fixed rates for a low LTV loan, based on specialist lender pricing published in August 2026.
+        Rates rise as combined LTV rises. Not a quote: type your own rate below if you have one.
       </p>
     </div>
   );

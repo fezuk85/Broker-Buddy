@@ -124,10 +124,11 @@ export function findSecondChargeRate(
 }
 
 /**
- * The three credit profiles the calculator offers. Brokers think in low / medium / high rate, so the
- * five tiers on the source card are collapsed to three: Prime uses the card's Prime tier, Average its
- * Near Prime tier and Adverse its Specialist tier. Each gives one flat indicative rate (the card's
- * 2 year fix at the 75% combined LTV band), not a table. Edit SIMPLE_RATE_REFERENCE to re-point them.
+ * The three credit profiles the calculator offers. Each gives one starting ("from") annual rate for
+ * a low-LTV case, taken from a lender's published second charge pricing: United Trust Bank, 3 Aug 2026
+ * (Financial Reporter): fixed rates from 6.09% super prime, 6.24% prime plus, 6.64% prime, 7.29% near
+ * prime, 7.49% specialist. Prime = super prime, Average = near prime, Adverse = specialist. Rates rise
+ * with LTV, so these are a starting point the user edits, not a quote.
  */
 export type SimpleCreditProfile = "prime" | "average" | "adverse";
 
@@ -137,16 +138,13 @@ export const SIMPLE_PROFILE_OPTIONS: { value: SimpleCreditProfile; label: string
   { value: "adverse", label: "Adverse", hint: "CCJs or defaults, highest rate" },
 ];
 
-export const SIMPLE_RATE_REFERENCE = {
-  product: "2yr-fix" as SecondChargeProduct,
-  combinedLtvPercent: 75,
-  cardProfile: { prime: "prime", average: "near-prime", adverse: "specialist" } as Record<SimpleCreditProfile, CreditProfile>,
+export const SIMPLE_PROFILE_FROM_RATES: Record<SimpleCreditProfile, number> = {
+  prime: 6.09,
+  average: 7.29,
+  adverse: 7.49,
 };
 
-/** One indicative annual rate (%) for a simple credit profile, read from the rate card. */
+/** One indicative "from" annual rate (%) for a simple credit profile. */
 export function simpleProfileRate(profile: SimpleCreditProfile): number {
-  const { product, combinedLtvPercent, cardProfile } = SIMPLE_RATE_REFERENCE;
-  const match = findSecondChargeRate(cardProfile[profile], product, combinedLtvPercent);
-  if (match?.ratePercent == null) throw new Error(`No rate on the card for ${profile}`);
-  return match.ratePercent;
+  return SIMPLE_PROFILE_FROM_RATES[profile];
 }
