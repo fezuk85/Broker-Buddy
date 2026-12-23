@@ -9,6 +9,7 @@ export const PUBLIC_ROUTES: { path: string; priority: number }[] = [
   { path: "/loan-to-income-calculator", priority: 0.8 },
   { path: "/btl-icr-calculator", priority: 0.8 },
   { path: "/rental-yield-calculator", priority: 0.8 },
+  { path: "/landlord-tax-calculator", priority: 0.9 },
   { path: "/bridging-interest-calculator", priority: 0.8 },
   { path: "/second-charge-calculator", priority: 0.8 },
   { path: "/second-charge-vs-early-repayment-charge", priority: 0.9 },

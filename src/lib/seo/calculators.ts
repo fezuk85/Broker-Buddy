@@ -67,6 +67,13 @@ export const CALCULATORS: CalculatorInfo[] = [
     related: ["rental-yield-calculator", "mortgage-repayment-calculator", "stamp-duty-calculator"],
   },
   {
+    slug: "landlord-tax-calculator",
+    title: "Landlord Tax Calculator",
+    shortTitle: "Landlord Tax",
+    desc: "Rental profit tax, Section 24 credit and 2027/28 rates.",
+    related: ["btl-icr-calculator", "rental-yield-calculator", "salary-calculator"],
+  },
+  {
     slug: "rental-yield-calculator",
     title: "Rental Yield Calculator",
     shortTitle: "Rental Yield",
@@ -161,7 +168,7 @@ export const CALCULATOR_GROUPS: CalculatorGroup[] = [
     id: "buy-to-let",
     title: "Buy-to-let",
     blurb: "Rental coverage and yield for investment properties.",
-    slugs: ["btl-icr-calculator", "rental-yield-calculator"],
+    slugs: ["btl-icr-calculator", "rental-yield-calculator", "landlord-tax-calculator"],
   },
   {
     id: "secured",

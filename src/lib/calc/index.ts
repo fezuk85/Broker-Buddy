@@ -14,3 +14,5 @@ export * from "./affordability";
 export * from "./overpayment";
 export * from "./ercBreakEven";
 export * from "./helpToBuy";
+export * from "./landlordTax";
+export * from "./landlordExpenses";
