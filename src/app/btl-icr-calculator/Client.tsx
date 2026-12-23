@@ -51,7 +51,7 @@ export default function BtlIcrCalculatorClient() {
     <CalculatorPage
       slug="btl-icr-calculator"
       h1="BTL ICR / DSCR Calculator"
-      intro="Check whether rental income covers the mortgage payment at the coverage ratio lenders require for the borrower's tax position — or estimate the maximum loan before a rate is quoted."
+      intro="Check whether rental income covers the mortgage payment at the coverage ratio lenders require for the borrower's tax position — or estimate the maximum loan before a rate is quoted. Built for specialist buy-to-let lending rather than high street."
       disclaimer="Mathematical tool only, not lender criteria. Required ICR, stress rates and how the payment is calculated vary by lender — always confirm with the lender's own criteria."
       inputs={
         <Section title="Your details">

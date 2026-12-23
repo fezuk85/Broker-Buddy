@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { calculateBridgingLoan, BridgingInterestType } from "@/lib/calc";
+import { calculateBridgingLoan, defaultBridgingBrokerFee, BridgingInterestType } from "@/lib/calc";
 import { formatGbp } from "@/lib/format";
 import { CalculatorPage } from "@/components/CalculatorPage";
 import { Field, NumberInput, SelectInput, TextInput, DateInput } from "@/components/Field";
@@ -24,7 +24,9 @@ export default function BridgingCalculatorClient() {
   const [termMonths, setTermMonths] = useState(9);
   const [interestType, setInterestType] = useState<BridgingInterestType>("retained");
   const [arrangementFeePercent, setArrangementFeePercent] = useState(2);
-  const [brokerFee, setBrokerFee] = useState(1_000);
+  // Broker fee follows the loan (1%, min 1,995) until the user types their own figure.
+  const [brokerFeeOverride, setBrokerFeeOverride] = useState<number | null>(null);
+  const brokerFee = brokerFeeOverride ?? defaultBridgingBrokerFee(netLoan);
   const [valuationFee, setValuationFee] = useState(350);
   const [otherFees, setOtherFees] = useState(500);
   // Which fees are added to the loan. null means "follow the interest type" (retained: added, serviced: paid upfront),
@@ -102,7 +104,7 @@ export default function BridgingCalculatorClient() {
     <CalculatorPage
       slug="bridging-interest-calculator"
       h1="Bridging Loan Interest Calculator"
-      intro="Estimate the gross loan, total interest, fees and total cost of a bridging loan, with retained or serviced interest."
+      intro="Estimate the gross loan, total interest, fees and total cost of a bridging loan, with retained or serviced interest. Specialist lending, not high street: defaults reflect typical specialist bridging pricing."
       disclaimer="Generic maths only — not specific to any lender's product. Always confirm exact terms, fees and interest calculation method with the lender."
       inputs={
         <>
@@ -152,7 +154,7 @@ export default function BridgingCalculatorClient() {
                 />
               </Field>
               <FeeField label="Arrangement fee (%)" suffix="%" step={0.1} amount={arrangementFeePercent} onAmountChange={setArrangementFeePercent} addedToLoan={arrangementFeeAddedToLoan} onAddedToLoanChange={setArrangementFeeAdded} />
-              <FeeField label="Broker fee" amount={brokerFee} onAmountChange={setBrokerFee} addedToLoan={brokerFeeAddedToLoan} onAddedToLoanChange={setBrokerFeeAdded} />
+              <FeeField label="Broker fee" amount={brokerFee} onAmountChange={setBrokerFeeOverride} addedToLoan={brokerFeeAddedToLoan} onAddedToLoanChange={setBrokerFeeAdded} />
               <FeeField label="Valuation fee" amount={valuationFee} onAmountChange={setValuationFee} addedToLoan={valuationFeeAddedToLoan} onAddedToLoanChange={setValuationFeeAdded} />
               <FeeField
                 label="Other fees"

@@ -159,3 +159,12 @@ export function bridgingRepaymentSchedule(
     };
   });
 }
+
+/** Typical packager fee on a bridging loan: 1% of the net loan, never under GBP 1,995. */
+export const BRIDGING_BROKER_FEE_PERCENT = 1;
+export const BRIDGING_BROKER_FEE_MIN = 1_995;
+
+export function defaultBridgingBrokerFee(netLoan: number): number {
+  const fee = Math.round((Math.max(netLoan, 0) * BRIDGING_BROKER_FEE_PERCENT) / 100);
+  return Math.max(BRIDGING_BROKER_FEE_MIN, fee);
+}

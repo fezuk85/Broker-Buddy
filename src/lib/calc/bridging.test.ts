@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculateBridgingLoan, bridgingRepaymentSchedule } from "./bridging";
+import { calculateBridgingLoan, bridgingRepaymentSchedule, defaultBridgingBrokerFee } from "./bridging";
 
 describe("calculateBridgingLoan - serviced interest", () => {
   it("computes interest and fees without inflating the loan", () => {
@@ -220,5 +220,17 @@ describe("bridgingRepaymentSchedule", () => {
     expect(rows[2].repayLender).toBeCloseTo(r.grossLoan - monthly * 9, 5);
     expect(rows[11].repayLender).toBeCloseTo(r.grossLoan, 5);
     expect(rows[2].totalCost).toBeCloseTo(monthly * 3 + r.totalFees, 5);
+  });
+});
+
+describe("defaultBridgingBrokerFee", () => {
+  it("is 1% of the net loan above the minimum", () => {
+    expect(defaultBridgingBrokerFee(500_000)).toBe(5_000);
+  });
+
+  it("never drops below 1,995", () => {
+    expect(defaultBridgingBrokerFee(200_000)).toBe(2_000);
+    expect(defaultBridgingBrokerFee(100_000)).toBe(1_995);
+    expect(defaultBridgingBrokerFee(0)).toBe(1_995);
   });
 });
