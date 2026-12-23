@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { calculateCombinedCharges, calculateSecuredLoanCost } from "./secondCharge";
+import { calculateCombinedCharges, calculateSecuredLoanCost, defaultBrokerFee } from "./secondCharge";
 
 describe("calculateCombinedCharges", () => {
   it("computes combined LTV across first and second charge, plus a new third charge", () => {
@@ -180,5 +180,22 @@ describe("calculateSecuredLoanCost fees added to the loan", () => {
       valuationFee: 0,
     });
     expect(withFees?.monthlyPayment).toBeCloseTo(direct!.monthlyPayment, 8);
+  });
+});
+
+describe("defaultBrokerFee", () => {
+  it("is 10% of the net advance in the middle of the range", () => {
+    expect(defaultBrokerFee(40_000)).toBe(4_000);
+    expect(defaultBrokerFee(55_000)).toBe(5_500);
+  });
+
+  it("never drops below the 1,995 minimum", () => {
+    expect(defaultBrokerFee(10_000)).toBe(1_995);
+    expect(defaultBrokerFee(0)).toBe(1_995);
+  });
+
+  it("is capped at 6,000", () => {
+    expect(defaultBrokerFee(60_000)).toBe(6_000);
+    expect(defaultBrokerFee(250_000)).toBe(6_000);
   });
 });

@@ -18,23 +18,7 @@ export const RATE_CARD_SOURCE = {
 
 export type CreditProfile = "super-prime" | "prime-plus" | "prime" | "near-prime" | "specialist";
 
-export const CREDIT_PROFILE_OPTIONS: { value: CreditProfile; label: string }[] = [
-  { value: "super-prime", label: "Super Prime" },
-  { value: "prime-plus", label: "Prime Plus" },
-  { value: "prime", label: "Prime" },
-  { value: "near-prime", label: "Near Prime" },
-  { value: "specialist", label: "Specialist" },
-];
-
 export type SecondChargeProduct = "boe-tracker" | "2yr-fix" | "3yr-fix" | "5yr-fix" | "5yr-fix-no-erc";
-
-export const PRODUCT_OPTIONS: { value: SecondChargeProduct; label: string }[] = [
-  { value: "2yr-fix", label: "2 Yr Fix" },
-  { value: "3yr-fix", label: "3 Yr Fix" },
-  { value: "5yr-fix", label: "5 Yr Fix" },
-  { value: "5yr-fix-no-erc", label: "5 Yr Fix, No ERC" },
-  { value: "boe-tracker", label: "BoE Lifetime Tracker (variable)" },
-];
 
 /**
  * Early repayment charge schedule per product, read straight off the same rate card — identical
@@ -139,17 +123,30 @@ export function findSecondChargeRate(
   return { maxLtvBand, ratePercent: profile.rates[product][bandIndex], trackerMarginPercent: null };
 }
 
-/** Full rate grid for one credit profile, for display — every product across every LTV band. */
-export function getFullRateGrid(creditProfile: CreditProfile) {
-  const profile = RATE_CARD[creditProfile];
-  return {
-    maxLtvBands: profile.maxLtvBands,
-    rows: [
-      { product: "boe-tracker" as const, label: "BoE Lifetime Tracker", values: profile.trackerMarginPercent.map((m) => (m == null ? null : `BBR +${m.toFixed(2)}%`)) },
-      { product: "2yr-fix" as const, label: "2 Yr Fix", values: profile.rates["2yr-fix"].map((r) => (r == null ? null : `${r.toFixed(2)}%`)) },
-      { product: "3yr-fix" as const, label: "3 Yr Fix", values: profile.rates["3yr-fix"].map((r) => (r == null ? null : `${r.toFixed(2)}%`)) },
-      { product: "5yr-fix" as const, label: "5 Yr Fix", values: profile.rates["5yr-fix"].map((r) => (r == null ? null : `${r.toFixed(2)}%`)) },
-      { product: "5yr-fix-no-erc" as const, label: "5 Yr Fix, No ERC", values: profile.rates["5yr-fix-no-erc"].map((r) => (r == null ? null : `${r.toFixed(2)}%`)) },
-    ],
-  };
+/**
+ * The three credit profiles the calculator offers. Brokers think in low / medium / high rate, so the
+ * five tiers on the source card are collapsed to three: Prime uses the card's Prime tier, Average its
+ * Near Prime tier and Adverse its Specialist tier. Each gives one flat indicative rate (the card's
+ * 2 year fix at the 75% combined LTV band), not a table. Edit SIMPLE_RATE_REFERENCE to re-point them.
+ */
+export type SimpleCreditProfile = "prime" | "average" | "adverse";
+
+export const SIMPLE_PROFILE_OPTIONS: { value: SimpleCreditProfile; label: string; hint: string }[] = [
+  { value: "prime", label: "Prime", hint: "clean credit, lowest rate" },
+  { value: "average", label: "Average", hint: "a few blemishes, mid rate" },
+  { value: "adverse", label: "Adverse", hint: "CCJs or defaults, highest rate" },
+];
+
+export const SIMPLE_RATE_REFERENCE = {
+  product: "2yr-fix" as SecondChargeProduct,
+  combinedLtvPercent: 75,
+  cardProfile: { prime: "prime", average: "near-prime", adverse: "specialist" } as Record<SimpleCreditProfile, CreditProfile>,
+};
+
+/** One indicative annual rate (%) for a simple credit profile, read from the rate card. */
+export function simpleProfileRate(profile: SimpleCreditProfile): number {
+  const { product, combinedLtvPercent, cardProfile } = SIMPLE_RATE_REFERENCE;
+  const match = findSecondChargeRate(cardProfile[profile], product, combinedLtvPercent);
+  if (match?.ratePercent == null) throw new Error(`No rate on the card for ${profile}`);
+  return match.ratePercent;
 }

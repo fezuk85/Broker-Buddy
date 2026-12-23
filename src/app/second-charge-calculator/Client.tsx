@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   calculateCombinedCharges,
   calculateSecuredLoanCost,
+  defaultBrokerFee,
   calculateCombinedDscr,
   calculateMaxSecondChargeLoanFromRent,
   ExistingCharge,
@@ -18,8 +19,8 @@ import { Section } from "@/components/Section";
 import { StatTile } from "@/components/StatTile";
 import { LogoUpload } from "@/components/LogoUpload";
 import { useBranding } from "@/lib/branding/BrandingProvider";
-import { PRODUCT_ERC } from "@/lib/rates/secondChargeRateCard";
-import { SecondChargeRateFinder } from "./SecondChargeRateFinder";
+import { PRODUCT_ERC, SimpleCreditProfile, simpleProfileRate } from "@/lib/rates/secondChargeRateCard";
+import { SecondChargeCreditProfile } from "./SecondChargeCreditProfile";
 import { SecondChargeGuide } from "@/content/guides/secondCharge";
 import { FileDown } from "lucide-react";
 
@@ -36,7 +37,7 @@ const TAX_STATUS_OPTIONS: { value: LandlordTaxStatus; label: string }[] = [
  * fix, 5%/4%/3%/2%/2% on a 5yr fix) read straight off the example second charge rate card (see
  * secondChargeRateCard.ts). That shape is standard across second-charge lenders generally, not
  * unique to any one of them, so it's a reasonable default pick pending the actual lender's offer —
- * and selecting "Use this rate" in the rate finder above applies the matching one automatically.
+ * and the default stays "Indicative" until the actual offer is confirmed.
  */
 const ERC_PRESETS = [
   { value: "Indicative — to be confirmed once a soft search / DIP has been run", label: "Indicative (default, pre-soft-search)" },
@@ -59,11 +60,14 @@ export default function SecondChargeCalculatorClient() {
     { label: "1st charge (existing mortgage)", balance: 180_000 },
   ]);
   const [newChargeAmount, setNewChargeAmount] = useState(40_000);
-  const [annualRatePercent, setAnnualRatePercent] = useState(9.5);
+  const [creditProfile, setCreditProfile] = useState<SimpleCreditProfile | null>("average");
+  const [annualRatePercent, setAnnualRatePercent] = useState(simpleProfileRate("average"));
   const [termMonths, setTermMonths] = useState(60);
   const [repaymentType, setRepaymentType] = useState<RepaymentType>("interest-only");
   const [lenderFee, setLenderFee] = useState(750);
-  const [brokerFee, setBrokerFee] = useState(500);
+  // Broker fee follows the loan (10%, min 1,995, max 6,000) until the user types their own figure.
+  const [brokerFeeOverride, setBrokerFeeOverride] = useState<number | null>(null);
+  const brokerFee = brokerFeeOverride ?? defaultBrokerFee(newChargeAmount);
   const [valuationFee, setValuationFee] = useState(250);
   const [otherFees, setOtherFees] = useState(0);
   const [lenderFeeAddedToLoan, setLenderFeeAddedToLoan] = useState(false);
@@ -250,10 +254,12 @@ export default function SecondChargeCalculatorClient() {
 
           <Section title="New charge requested" className="mt-4">
             <div className="mb-4">
-              <SecondChargeRateFinder
-                combinedLtvPercent={combined.proposedCombinedLtvPercent ?? 0}
-                onApplyRate={setAnnualRatePercent}
-                onApplyErc={setEarlyRepaymentCharges}
+              <SecondChargeCreditProfile
+                selected={creditProfile}
+                onSelect={(profile, rate) => {
+                  setCreditProfile(profile);
+                  setAnnualRatePercent(rate);
+                }}
               />
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -261,7 +267,7 @@ export default function SecondChargeCalculatorClient() {
                 <NumberInput prefix="£" value={newChargeAmount} onChange={setNewChargeAmount} />
               </Field>
               <Field label="Annual interest rate (%)">
-                <NumberInput suffix="%" value={annualRatePercent} onChange={setAnnualRatePercent} step={0.01} />
+                <NumberInput suffix="%" value={annualRatePercent} onChange={(v) => { setAnnualRatePercent(v); setCreditProfile(null); }} step={0.01} />
               </Field>
               <Field label="Term (months)">
                 <NumberInput suffix="months" value={termMonths} onChange={setTermMonths} min={1} step={1} />
@@ -277,7 +283,7 @@ export default function SecondChargeCalculatorClient() {
                 />
               </Field>
               <FeeField label="Lender fee" amount={lenderFee} onAmountChange={setLenderFee} addedToLoan={lenderFeeAddedToLoan} onAddedToLoanChange={setLenderFeeAddedToLoan} />
-              <FeeField label="Broker fee" amount={brokerFee} onAmountChange={setBrokerFee} addedToLoan={brokerFeeAddedToLoan} onAddedToLoanChange={setBrokerFeeAddedToLoan} />
+              <FeeField label="Broker fee" hint="Defaults to 10% of the loan, minimum £1,995, maximum £6,000. Type your own." amount={brokerFee} onAmountChange={setBrokerFeeOverride} addedToLoan={brokerFeeAddedToLoan} onAddedToLoanChange={setBrokerFeeAddedToLoan} />
               <div>
                 <FeeField label="Valuation fee" amount={valuationFee} onAmountChange={setValuationFee} addedToLoan={valuationFeeAddedToLoan} onAddedToLoanChange={setValuationFeeAddedToLoan} />
                 <CheckboxInput

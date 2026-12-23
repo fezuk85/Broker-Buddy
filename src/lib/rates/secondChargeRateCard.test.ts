@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { findSecondChargeRate, getFullRateGrid } from "./secondChargeRateCard";
+import { findSecondChargeRate, simpleProfileRate, SIMPLE_PROFILE_OPTIONS } from "./secondChargeRateCard";
 
 describe("findSecondChargeRate", () => {
   it("picks the exact band when combined LTV matches a band ceiling", () => {
@@ -8,7 +8,7 @@ describe("findSecondChargeRate", () => {
   });
 
   it("rounds up to the next band when combined LTV falls between bands", () => {
-    // 62% isn't a band on the card — the next band up (65%) prices it, same as the lender's own card.
+    // 62% isn't a band on the card: the next band up (65%) prices it, same as the lender's own card.
     const r = findSecondChargeRate("super-prime", "2yr-fix", 62);
     expect(r?.maxLtvBand).toBe(65);
     expect(r?.ratePercent).toBe(6.39);
@@ -20,31 +20,25 @@ describe("findSecondChargeRate", () => {
   });
 
   it("returns null when the LTV exceeds every band this lender offers for that profile", () => {
-    // Specialist tops out at 80% on this card — no 85% band like the other tiers.
+    // Specialist tops out at 80% on this card, with no 85% band like the other tiers.
     expect(findSecondChargeRate("specialist", "2yr-fix", 82)).toBeNull();
     expect(findSecondChargeRate("super-prime", "2yr-fix", 90)).toBeNull();
   });
-
-  it("returns a rate for every published credit profile at a representative LTV", () => {
-    for (const profile of ["super-prime", "prime-plus", "prime", "near-prime", "specialist"] as const) {
-      const r = findSecondChargeRate(profile, "5yr-fix", 70);
-      expect(r?.ratePercent).toBeGreaterThan(0);
-    }
-  });
 });
 
-describe("getFullRateGrid", () => {
-  it("returns one row per product, each with a value per LTV band", () => {
-    const grid = getFullRateGrid("super-prime");
-    expect(grid.maxLtvBands).toEqual([60, 65, 70, 75, 80, 85]);
-    expect(grid.rows).toHaveLength(5);
-    for (const row of grid.rows) {
-      expect(row.values).toHaveLength(grid.maxLtvBands.length);
-    }
+describe("simpleProfileRate", () => {
+  it("gives one rate per profile, taken from the card's 2 year fix at 75% LTV", () => {
+    expect(simpleProfileRate("prime")).toBe(8.34);
+    expect(simpleProfileRate("average")).toBe(9.39);
+    expect(simpleProfileRate("adverse")).toBe(9.69);
   });
 
-  it("has fewer LTV bands for Specialist, which this lender caps at 80%", () => {
-    const grid = getFullRateGrid("specialist");
-    expect(grid.maxLtvBands).toEqual([60, 65, 70, 75, 80]);
+  it("never gets cheaper as the credit profile gets worse", () => {
+    expect(simpleProfileRate("prime")).toBeLessThan(simpleProfileRate("average"));
+    expect(simpleProfileRate("average")).toBeLessThan(simpleProfileRate("adverse"));
+  });
+
+  it("offers exactly the three profiles", () => {
+    expect(SIMPLE_PROFILE_OPTIONS.map((o) => o.value)).toEqual(["prime", "average", "adverse"]);
   });
 });

@@ -154,3 +154,13 @@ export function calculateSecuredLoanCost(inputs: SecuredLoanCostInputs): Secured
     totalLoanIncludingFees,
   };
 }
+
+/** Typical broker (packager) fee on a second charge: 10% of the net advance, never under GBP 1,995 or over GBP 6,000. */
+export const BROKER_FEE_PERCENT = 10;
+export const BROKER_FEE_MIN = 1_995;
+export const BROKER_FEE_MAX = 6_000;
+
+export function defaultBrokerFee(netAdvance: number): number {
+  const fee = Math.round((Math.max(netAdvance, 0) * BROKER_FEE_PERCENT) / 100);
+  return Math.min(BROKER_FEE_MAX, Math.max(BROKER_FEE_MIN, fee));
+}
